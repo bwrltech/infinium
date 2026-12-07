@@ -131,6 +131,14 @@ jobs:
           cp /clangarm64/include/mpfr.h $REPO/deps/MPFR/mpfr/include/ || true
 
       # Build Dependencies
+      - name: Install LLVM 22+ (clang-cl)
+        # Visual Studio 18's STL refuses clang-cl older than 22; the runner's LLVM is 20.
+        if: runner.os == 'Windows' && inputs.compiler == 'clang' && !vars.SELF_HOSTED
+        shell: pwsh
+        run: |
+          choco upgrade llvm -y --no-progress
+          & "C:\Program Files\LLVM\bin\clang-cl.exe" --version
+
       - name: Build on Windows
         if: runner.os == 'Windows'
         working-directory: ${{ github.workspace }}

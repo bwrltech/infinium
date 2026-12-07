@@ -192,7 +192,10 @@ jobs:
         if: runner.os == 'macOS' && !inputs.macos-combine-only && !vars.SELF_HOSTED
         run: |
           df -hI /dev/disk3s1s1
-          sudo find /Applications -maxdepth 1 -type d -name "Xcode_*.app" ! -name "Xcode_15.4.app" -exec rm -rf {} +
+          # Keep the selected Xcode (the runner image decides which one that is).
+          keep=$(basename "$(xcode-select -p | sed 's#/Contents/Developer$##')")
+          echo "Keeping $keep"
+          sudo find /Applications -maxdepth 1 -type d -name "Xcode_*.app" ! -name "$keep" ! -name "Xcode.app" -exec rm -rf {} +
           sudo rm -rf ~/Library/Developer/CoreSimulator/Caches/*
           df -hI /dev/disk3s1s1
 
@@ -443,6 +446,14 @@ jobs:
         run: |
           dir "C:/Program Files (x86)/Windows Kits/10/Include"
           choco install nsis
+
+      - name: Install LLVM 22+ (clang-cl)
+        # Visual Studio 18's STL refuses clang-cl older than 22; the runner's LLVM is 20.
+        if: runner.os == 'Windows' && inputs.compiler == 'clang' && !vars.SELF_HOSTED
+        shell: pwsh
+        run: |
+          choco upgrade llvm -y --no-progress
+          & "C:\Program Files\LLVM\bin\clang-cl.exe" --version
 
       - name: Build slicer Win
         if: runner.os == 'Windows'
