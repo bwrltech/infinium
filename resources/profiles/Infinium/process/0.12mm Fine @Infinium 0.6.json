@@ -1,0 +1,13 @@
+{
+    "type": "process",
+    "name": "0.12mm Fine @Infinium 0.6",
+    "inherits": "fdm_process_infinium_common",
+    "from": "system",
+    "setting_id": "D0cC7A5IaCRs7I4L",
+    "instantiation": "true",
+    "layer_height": "0.12",
+    "initial_layer_print_height": "0.12",
+    "compatible_printers": [
+        "Infinium 3idea 0.6 nozzle"
+    ]
+}

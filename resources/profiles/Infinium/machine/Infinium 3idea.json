@@ -1,0 +1,12 @@
+{
+    "type": "machine_model",
+    "name": "Infinium 3idea",
+    "model_id": "infinium_3idea",
+    "nozzle_diameter": "0.4;0.6;0.8;1.0",
+    "machine_tech": "FFF",
+    "family": "Infinium",
+    "bed_model": "",
+    "bed_texture": "infinium_bed_texture.svg",
+    "hotend_model": "",
+    "default_materials": "Infinium3D PLA Black;Infinium3D PLA White;Infinium3D PETG Black;Infinium3D PETG White;Infinium3D PETG Black CF"
+}

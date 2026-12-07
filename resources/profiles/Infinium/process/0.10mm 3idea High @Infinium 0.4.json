@@ -1,0 +1,130 @@
+{
+    "type": "process",
+    "inherits": "fdm_process_infinium_common",
+    "from": "system",
+    "instantiation": "true",
+    "compatible_printers": [
+        "Infinium 3idea 0.4 nozzle"
+    ],
+    "wall_loops": "4",
+    "line_width": "0.48",
+    "outer_wall_line_width": "0.48",
+    "inner_wall_line_width": "0.48",
+    "top_surface_line_width": "0.48",
+    "sparse_infill_line_width": "0.48",
+    "internal_solid_infill_line_width": "0.48",
+    "support_line_width": "0.48",
+    "initial_layer_line_width": "0.96",
+    "initial_layer_speed": [
+        "36"
+    ],
+    "initial_layer_infill_speed": [
+        "36"
+    ],
+    "sparse_infill_speed": [
+        "120"
+    ],
+    "outer_wall_speed": [
+        "60"
+    ],
+    "inner_wall_speed": [
+        "96"
+    ],
+    "top_surface_speed": [
+        "60"
+    ],
+    "internal_solid_infill_speed": [
+        "60"
+    ],
+    "gap_infill_speed": [
+        "60"
+    ],
+    "support_speed": [
+        "84"
+    ],
+    "support_interface_speed": [
+        "84"
+    ],
+    "bridge_speed": [
+        "72"
+    ],
+    "internal_bridge_speed": [
+        "72"
+    ],
+    "bridge_flow": "1",
+    "travel_speed": [
+        "80"
+    ],
+    "travel_speed_z": [
+        "55"
+    ],
+    "default_acceleration": [
+        "1000"
+    ],
+    "outer_wall_acceleration": [
+        "1000"
+    ],
+    "inner_wall_acceleration": [
+        "1000"
+    ],
+    "initial_layer_acceleration": [
+        "1000"
+    ],
+    "top_surface_acceleration": [
+        "1000"
+    ],
+    "travel_acceleration": [
+        "1000"
+    ],
+    "sparse_infill_acceleration": [
+        "1000"
+    ],
+    "small_perimeter_speed": [
+        "50%"
+    ],
+    "small_perimeter_threshold": [
+        "12.7"
+    ],
+    "seam_position": "nearest",
+    "wall_sequence": "inner wall/outer wall",
+    "is_infill_first": "0",
+    "sparse_infill_pattern": "gyroid",
+    "infill_direction": "0",
+    "infill_combination": "0",
+    "infill_wall_overlap": "30%",
+    "top_surface_pattern": "rectilinear",
+    "bottom_surface_pattern": "rectilinear",
+    "internal_solid_infill_pattern": "rectilinear",
+    "minimum_sparse_infill_area": "25",
+    "skirt_loops": "3",
+    "skirt_distance": "0",
+    "brim_type": "no_brim",
+    "raft_layers": "0",
+    "enable_prime_tower": "0",
+    "ooze_prevention": "0",
+    "spiral_mode": "0",
+    "adaptive_layer_height": "0",
+    "xy_contour_compensation": "0",
+    "xy_hole_compensation": "0",
+    "detect_thin_wall": "0",
+    "gap_fill_target": "nowhere",
+    "reduce_crossing_wall": "1",
+    "max_travel_detour_distance": "1000%",
+    "ironing_type": "no ironing",
+    "support_base_pattern": "rectilinear",
+    "support_interface_top_layers": "2",
+    "support_interface_bottom_layers": "2",
+    "support_interface_spacing": "0",
+    "support_object_xy_distance": "0.6",
+    "support_top_z_distance": "0",
+    "support_bottom_z_distance": "0",
+    "name": "0.10mm 3idea High @Infinium 0.4",
+    "setting_id": "xllWhWxi4yeqwWDR",
+    "layer_height": "0.1",
+    "initial_layer_print_height": "0.12",
+    "top_shell_layers": "4",
+    "bottom_shell_layers": "4",
+    "skirt_height": "2",
+    "sparse_infill_density": "30%",
+    "support_base_pattern_spacing": "0.72"
+}

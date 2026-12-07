@@ -1,0 +1,187 @@
+{
+    "name": "Infinium",
+    "url": "",
+    "version": "01.00.01.00",
+    "force_update": "0",
+    "description": "Infinium large-format printer configurations",
+    "machine_model_list": [
+        {
+            "name": "Infinium 3idea",
+            "sub_path": "machine/Infinium 3idea.json"
+        }
+    ],
+    "process_list": [
+        {
+            "name": "fdm_process_infinium_common",
+            "sub_path": "process/fdm_process_infinium_common.json"
+        },
+        {
+            "name": "0.08mm Fine @Infinium 0.4",
+            "sub_path": "process/0.08mm Fine @Infinium 0.4.json"
+        },
+        {
+            "name": "0.08mm Fine @Infinium 0.6",
+            "sub_path": "process/0.08mm Fine @Infinium 0.6.json"
+        },
+        {
+            "name": "0.12mm Fine @Infinium 0.4",
+            "sub_path": "process/0.12mm Fine @Infinium 0.4.json"
+        },
+        {
+            "name": "0.12mm Fine @Infinium 0.6",
+            "sub_path": "process/0.12mm Fine @Infinium 0.6.json"
+        },
+        {
+            "name": "0.16mm Standard @Infinium 0.4",
+            "sub_path": "process/0.16mm Standard @Infinium 0.4.json"
+        },
+        {
+            "name": "0.16mm Standard @Infinium 0.6",
+            "sub_path": "process/0.16mm Standard @Infinium 0.6.json"
+        },
+        {
+            "name": "0.16mm Standard @Infinium 0.8",
+            "sub_path": "process/0.16mm Standard @Infinium 0.8.json"
+        },
+        {
+            "name": "0.20mm Standard @Infinium 0.4",
+            "sub_path": "process/0.20mm Standard @Infinium 0.4.json"
+        },
+        {
+            "name": "0.20mm Standard @Infinium 0.6",
+            "sub_path": "process/0.20mm Standard @Infinium 0.6.json"
+        },
+        {
+            "name": "0.20mm Standard @Infinium 0.8",
+            "sub_path": "process/0.20mm Standard @Infinium 0.8.json"
+        },
+        {
+            "name": "0.20mm Standard @Infinium 1.0",
+            "sub_path": "process/0.20mm Standard @Infinium 1.0.json"
+        },
+        {
+            "name": "0.24mm Standard @Infinium 0.4",
+            "sub_path": "process/0.24mm Standard @Infinium 0.4.json"
+        },
+        {
+            "name": "0.24mm Standard @Infinium 0.6",
+            "sub_path": "process/0.24mm Standard @Infinium 0.6.json"
+        },
+        {
+            "name": "0.24mm Standard @Infinium 0.8",
+            "sub_path": "process/0.24mm Standard @Infinium 0.8.json"
+        },
+        {
+            "name": "0.24mm Standard @Infinium 1.0",
+            "sub_path": "process/0.24mm Standard @Infinium 1.0.json"
+        },
+        {
+            "name": "0.28mm Fast @Infinium 0.4",
+            "sub_path": "process/0.28mm Fast @Infinium 0.4.json"
+        },
+        {
+            "name": "0.28mm Fast @Infinium 0.6",
+            "sub_path": "process/0.28mm Fast @Infinium 0.6.json"
+        },
+        {
+            "name": "0.28mm Fast @Infinium 0.8",
+            "sub_path": "process/0.28mm Fast @Infinium 0.8.json"
+        },
+        {
+            "name": "0.28mm Fast @Infinium 1.0",
+            "sub_path": "process/0.28mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.32mm Fast @Infinium 0.6",
+            "sub_path": "process/0.32mm Fast @Infinium 0.6.json"
+        },
+        {
+            "name": "0.32mm Fast @Infinium 0.8",
+            "sub_path": "process/0.32mm Fast @Infinium 0.8.json"
+        },
+        {
+            "name": "0.32mm Fast @Infinium 1.0",
+            "sub_path": "process/0.32mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.36mm Fast @Infinium 0.8",
+            "sub_path": "process/0.36mm Fast @Infinium 0.8.json"
+        },
+        {
+            "name": "0.36mm Fast @Infinium 1.0",
+            "sub_path": "process/0.36mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.40mm Fast @Infinium 0.8",
+            "sub_path": "process/0.40mm Fast @Infinium 0.8.json"
+        },
+        {
+            "name": "0.40mm Fast @Infinium 1.0",
+            "sub_path": "process/0.40mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.44mm Fast @Infinium 1.0",
+            "sub_path": "process/0.44mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.50mm Fast @Infinium 1.0",
+            "sub_path": "process/0.50mm Fast @Infinium 1.0.json"
+        },
+        {
+            "name": "0.10mm 3idea High @Infinium 0.4",
+            "sub_path": "process/0.10mm 3idea High @Infinium 0.4.json"
+        },
+        {
+            "name": "0.20mm 3idea Medium @Infinium 0.4",
+            "sub_path": "process/0.20mm 3idea Medium @Infinium 0.4.json"
+        },
+        {
+            "name": "0.30mm 3idea Fast @Infinium 0.4",
+            "sub_path": "process/0.30mm 3idea Fast @Infinium 0.4.json"
+        }
+    ],
+    "filament_list": [
+        {
+            "name": "Infinium3D PETG Black",
+            "sub_path": "filament/Infinium3D PETG Black.json"
+        },
+        {
+            "name": "Infinium3D PETG Black CF",
+            "sub_path": "filament/Infinium3D PETG Black CF.json"
+        },
+        {
+            "name": "Infinium3D PETG White",
+            "sub_path": "filament/Infinium3D PETG White.json"
+        },
+        {
+            "name": "Infinium3D PLA Black",
+            "sub_path": "filament/Infinium3D PLA Black.json"
+        },
+        {
+            "name": "Infinium3D PLA White",
+            "sub_path": "filament/Infinium3D PLA White.json"
+        }
+    ],
+    "machine_list": [
+        {
+            "name": "fdm_infinium_3idea_common",
+            "sub_path": "machine/fdm_infinium_3idea_common.json"
+        },
+        {
+            "name": "Infinium 3idea 0.4 nozzle",
+            "sub_path": "machine/Infinium 3idea 0.4 nozzle.json"
+        },
+        {
+            "name": "Infinium 3idea 0.6 nozzle",
+            "sub_path": "machine/Infinium 3idea 0.6 nozzle.json"
+        },
+        {
+            "name": "Infinium 3idea 0.8 nozzle",
+            "sub_path": "machine/Infinium 3idea 0.8 nozzle.json"
+        },
+        {
+            "name": "Infinium 3idea 1.0 nozzle",
+            "sub_path": "machine/Infinium 3idea 1.0 nozzle.json"
+        }
+    ]
+}

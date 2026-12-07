@@ -1,0 +1,40 @@
+{
+    "type": "machine",
+    "name": "Infinium 3idea 0.8 nozzle",
+    "inherits": "fdm_infinium_3idea_common",
+    "from": "system",
+    "setting_id": "ZmXkTcXd0uKPg1dX",
+    "instantiation": "true",
+    "printer_model": "Infinium 3idea",
+    "printer_variant": "0.8",
+    "printer_notes": "Infinium 3idea with 0.8mm nozzle",
+    "nozzle_diameter": [
+        "0.8"
+    ],
+    "min_layer_height": [
+        "0.16"
+    ],
+    "max_layer_height": [
+        "0.4"
+    ],
+    "retraction_length": [
+        "0.4"
+    ],
+    "z_hop": [
+        "0.5"
+    ],
+    "retract_restart_extra": [
+        "0"
+    ],
+    "printable_area": [
+        "0x0",
+        "1010x0",
+        "1010x1010",
+        "0x1010"
+    ],
+    "printable_height": "1010",
+    "default_print_profile": "0.20mm Standard @Infinium 0.8",
+    "default_filament_profile": [
+        "Infinium3D PLA Black"
+    ]
+}
