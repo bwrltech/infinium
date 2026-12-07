@@ -670,7 +670,8 @@ jobs:
           if-no-files-found: error
 
       - name: Run external slicer regression tests
-        if: runner.os == 'Linux' && inputs.arch != 'aarch64'
+        # The test repo is upstream's (Infinium/orca-test-repo does not exist for this fork).
+        if: github.repository == 'Infinium/Infinium' && runner.os == 'Linux' && inputs.arch != 'aarch64'
         timeout-minutes: 20
         shell: bash
         run: |

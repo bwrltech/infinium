@@ -1,0 +1,23 @@
+name: Build Linux
+
+# Linux build: the AppImage (Infinium_Linux_AppImage_Ubuntu2404_*.AppImage), a downloadable
+# artifact of the run. Runs on most Linux desktops: chmod +x, then double-click or run it.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_linux:
+    name: Build Linux x86_64
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      # The empty arch keeps the 'linux-clang' deps cache key and the unsuffixed AppImage name.
+      os: ubuntu-24.04
+      arch: ''
+    secrets: inherit
