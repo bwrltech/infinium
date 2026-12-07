@@ -53,31 +53,31 @@
     ],
     "bridge_flow": "1",
     "travel_speed": [
-        "80"
+        "250"
     ],
     "travel_speed_z": [
         "55"
     ],
     "default_acceleration": [
-        "1000"
+        "3000"
     ],
     "outer_wall_acceleration": [
-        "1000"
+        "2000"
     ],
     "inner_wall_acceleration": [
-        "1000"
+        "3000"
     ],
     "initial_layer_acceleration": [
         "1000"
     ],
     "top_surface_acceleration": [
-        "1000"
+        "2000"
     ],
     "travel_acceleration": [
-        "1000"
+        "3000"
     ],
     "sparse_infill_acceleration": [
-        "1000"
+        "3000"
     ],
     "small_perimeter_speed": [
         "50%"
