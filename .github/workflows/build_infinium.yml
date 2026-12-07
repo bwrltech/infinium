@@ -190,14 +190,20 @@ jobs:
 
       - name: Free disk space
         if: runner.os == 'macOS' && !inputs.macos-combine-only && !vars.SELF_HOSTED
+        # Only a help: a failure here must not stop the build.
+        continue-on-error: true
         run: |
-          df -hI /dev/disk3s1s1
-          # Keep the selected Xcode (the runner image decides which one that is).
-          keep=$(basename "$(xcode-select -p | sed 's#/Contents/Developer$##')")
+          df -h /
+          # Keep the Xcode the image selects (Xcode.app is often a link to it: follow the link).
+          dev=$(xcode-select -p)
+          keep=$(basename "$(cd "${dev%/Contents/Developer}" && pwd -P)")
           echo "Keeping $keep"
-          sudo find /Applications -maxdepth 1 -type d -name "Xcode_*.app" ! -name "$keep" ! -name "Xcode.app" -exec rm -rf {} +
+          for x in /Applications/Xcode_*.app; do
+            [ "$(basename "$(cd "$x" && pwd -P)")" = "$keep" ] || sudo rm -rf "$x"
+          done
           sudo rm -rf ~/Library/Developer/CoreSimulator/Caches/*
-          df -hI /dev/disk3s1s1
+          xcode-select -p && xcodebuild -version
+          df -h /
 
       - name: Build slicer mac
         if: runner.os == 'macOS' && !inputs.macos-combine-only
