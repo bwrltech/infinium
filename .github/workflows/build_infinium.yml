@@ -651,6 +651,8 @@ jobs:
           appimage=$(find build -maxdepth 1 -name "Infinium_Linux_AppImage*.AppImage" | head -1)
           chmod +x "$appimage"
           "$appimage" --appimage-extract
+          # The extract is 0700; appimagetool refuses an AppDir others cannot read (users get "Permission denied").
+          chmod -R go+rX squashfs-root
           ./scripts/build_preset_cache.sh -b build build/package/resources/profiles squashfs-root/resources/profiles
           appimagetool=$(find build -name "appimagetool.AppImage" | head -1)
           ARCH=$(uname -m) "$appimagetool" --appimage-extract-and-run squashfs-root "$appimage"
