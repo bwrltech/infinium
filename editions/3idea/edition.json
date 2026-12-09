@@ -1,0 +1,17 @@
+{
+    "key": "Infinium3idea",
+    "name": "Infinium 3idea",
+    "vendor": "Infinium",
+    "model": "Infinium 3idea",
+    "nozzles": ["0.4", "0.6", "0.8", "1.0"],
+    "nozzle": "0.4",
+    "filaments": [
+        "Infinium3D PLA Black",
+        "Infinium3D PLA White",
+        "Infinium3D PETG Black",
+        "Infinium3D PETG White",
+        "Infinium3D PETG Black CF"
+    ],
+    "printer_link": "printer-link",
+    "keep_profiles": ["Infinium", "Custom", "InfiniumFilamentLibrary"]
+}

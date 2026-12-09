@@ -3,6 +3,7 @@
 #include "libslic3r/Technologies.hpp"
 #include "libslic3r/Platform.hpp"
 #include "GUI_App.hpp"
+#include "Edition.hpp"
 #include "BindDialog.hpp"
 #include "DeviceManager.hpp"
 #include "HMS.hpp"
@@ -993,6 +994,7 @@ void GUI_App::post_init()
     if (this->preset_updater) { // G-Code Viewer does not initialize preset_updater.
         CallAfter([this] {
             bool cw_showed = this->config_wizard_startup();
+            this->start_printer_link();
 
             if (!app_config->get_stealth_mode()) {
                 std::string http_url = get_http_url(app_config->get_country_code());
@@ -2524,7 +2526,8 @@ void GUI_App::init_webview_runtime()
 void GUI_App::init_app_config()
 {
 	// Profiles for the alpha are stored into the PrusaSlicer-alpha directory to not mix with the current release.
-    SetAppName(SLIC3R_APP_KEY);
+    // A single-printer edition (resources/edition.json, e.g. Infinium 3idea) keeps its settings in its own folder.
+    SetAppName(edition().active ? wxString::FromUTF8(edition().key) : wxString(SLIC3R_APP_KEY));
 //	SetAppName(SLIC3R_APP_KEY "-alpha");
 //  SetAppName(SLIC3R_APP_KEY "-beta");
 //	SetAppDisplayName(SLIC3R_APP_NAME);
@@ -9523,6 +9526,9 @@ void GUI_App::window_pos_center(wxTopLevelWindow *window)
 bool GUI_App::config_wizard_startup()
 {
     if (!m_app_conf_exists || preset_bundle->printers.only_default_printers()) {
+        // A single-printer edition installs its printer itself: it opens ready, without the setup wizard.
+        if (install_edition_printer())
+            return false;
         BOOST_LOG_TRIVIAL(info) << "run wizard...";
         run_wizard(ConfigWizard::RR_DATA_EMPTY);
         BOOST_LOG_TRIVIAL(info) << "finished run wizard";
@@ -9538,6 +9544,56 @@ bool GUI_App::config_wizard_startup()
         return true;
     }*/
     return false;
+}
+
+// Single-printer edition (Edition.hpp): on the first start the edition's printer, its nozzles and its filaments are
+// installed and selected, as the setup wizard would do after the person picked them.
+bool GUI_App::install_edition_printer()
+{
+    const Edition& e = edition();
+    if (!e.active || e.vendor.empty() || e.model.empty())
+        return false;
+    std::set<std::string> nozzles(e.nozzles.begin(), e.nozzles.end());
+    const std::string     nozzle = !e.nozzle.empty() ? e.nozzle : (nozzles.empty() ? std::string("0.4") : *nozzles.begin());
+    nozzles.insert(nozzle);
+    AppConfig::VendorMap vendors;
+    vendors[e.vendor][e.model] = nozzles;
+    std::map<std::string, std::string> filaments;
+    for (const std::string& f : e.filaments)
+        filaments[f] = "true";
+    BOOST_LOG_TRIVIAL(info) << "Edition " << e.name << ": installing " << e.vendor << " / " << e.model << " (" << nozzle << ")";
+    if (!preset_bundle->apply_vendor_config(vendors, filaments, app_config, true, e.model, nozzle,
+                                            e.filaments.empty() ? std::string() : e.filaments.front())) {
+        BOOST_LOG_TRIVIAL(error) << "Edition " << e.name << ": the printer could not be installed; showing the setup wizard";
+        return false;
+    }
+    app_config->set("firstguide", "finish", "1");
+    app_config->set_legacy_datadir(false);
+    load_current_presets();
+    update_publish_status();
+    if (mainframe)
+        mainframe->refresh_plugin_tips();
+    return true;
+}
+
+// Single-printer edition: its printer link (USB printers look like network printers to the slicer, and other devices
+// on the same cable can reach the printer) starts with the app and stops when the app stops (--parent).
+void GUI_App::start_printer_link()
+{
+    const Edition& e = edition();
+    if (!e.active || e.printer_link.empty())
+        return;
+    boost::filesystem::path link = boost::filesystem::path(wxStandardPaths::Get().GetExecutablePath().ToUTF8().data()).parent_path() / e.printer_link;
+#ifdef _WIN32
+    link.replace_extension(".exe");
+#endif
+    if (!boost::filesystem::exists(link)) {
+        BOOST_LOG_TRIVIAL(warning) << "Printer link not found: " << link.string();
+        return;
+    }
+    const wxString command = wxString::Format("\"%s\" --parent %lu", wxString::FromUTF8(link.string()), wxGetProcessId());
+    const long     pid     = wxExecute(command, wxEXEC_ASYNC | wxEXEC_HIDE_CONSOLE);
+    BOOST_LOG_TRIVIAL(info) << "Printer link started (" << pid << "): " << link.string();
 }
 
 void GUI_App::check_updates(const bool verbose)

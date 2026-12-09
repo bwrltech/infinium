@@ -807,6 +807,8 @@ private:
     void set_live_printer_agent(std::shared_ptr<IPrinterAgent> agent); // null clears the selection
 
     bool            config_wizard_startup();
+    bool            install_edition_printer();
+    void            start_printer_link();
 	void            check_updates(const bool verbose);
 
     // select or add MachineObject
