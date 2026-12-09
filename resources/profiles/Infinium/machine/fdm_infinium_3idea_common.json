@@ -125,7 +125,7 @@
     "fan_speedup_time": "0",
     "head_wrap_detect_zone": [],
     "high_current_on_filament_swap": "0",
-    "host_type": "octoprint",
+    "host_type": "duet",
     "long_retractions_when_cut": [
         "0"
     ],

@@ -5,6 +5,7 @@
     "from": "system",
     "setting_id": "WwFfaJIbVvXal8yB",
     "instantiation": "true",
+    "tree_support_tip_diameter": "1.2",
     "layer_height": "0.44",
     "initial_layer_print_height": "0.44",
     "compatible_printers": [
