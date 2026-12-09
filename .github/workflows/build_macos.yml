@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - infinium-3idea   # the single-printer edition, until it is merged
   workflow_dispatch:
 
 concurrency:

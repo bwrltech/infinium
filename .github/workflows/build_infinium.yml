@@ -273,6 +273,26 @@ jobs:
         run: |
           ./build_release_macos.sh -u -x ${{ !vars.SELF_HOSTED && '-j 3' || '' }} -a universal -t 10.15
 
+      - name: Python for Printer Link (Infinium 3idea)
+        if: runner.os == 'macOS' && inputs.macos-combine-only
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Printer Link (Infinium 3idea)
+        if: runner.os == 'macOS' && inputs.macos-combine-only
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        env:
+          PRINTER_LINK_ARCH: universal2
+        run: |
+          python -m pip install --quiet pyserial pyinstaller
+          python tools/printer_link/test_printer_link.py
+          # macOS: one program for Apple silicon and Intel when this Python allows it, else this Mac's own.
+          python tools/printer_link/build.py || { [ -n "$PRINTER_LINK_ARCH" ] && PRINTER_LINK_ARCH= python tools/printer_link/build.py; }
+
  # Thanks to RaySajuuk, it's working now
       - name: Sign app and notary
         if: github.repository == 'Infinium/Infinium' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/belt-printer' || startsWith(github.ref, 'refs/heads/release/')) && runner.os == 'macOS' && inputs.macos-combine-only
@@ -383,6 +403,37 @@ jobs:
             retry hdiutil create -volname "Infinium Profile Validator" -srcfolder ${{ github.workspace }}/build/universal/Infinium_profile_validator_dmg -ov -format UDZO Infinium_profile_validator_Mac_universal_${{ env.ver }}.dmg
           fi
 
+      # Infinium 3idea: the same app with only the 3idea printer (scripts/make_edition.py, editions/3idea).
+      - name: Make Infinium 3idea (macOS)
+        if: runner.os == 'macOS' && inputs.macos-combine-only
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        working-directory: ${{ github.workspace }}
+        run: |
+          source ${{ github.workspace }}/scripts/retry.sh
+          dmg_dir=build/universal/Infinium_3idea_dmg
+          app="$dmg_dir/Infinium 3idea.app"
+          rm -rf "$dmg_dir"
+          mkdir -p "$dmg_dir"
+          cp -R build/universal/Infinium/Infinium.app "$app"
+          python3 scripts/make_edition.py --edition editions/3idea --resources "$app/Contents/Resources" \
+            --bin "$app/Contents/MacOS" --printer-link tools/printer_link/dist/printer-link --plist "$app/Contents/Info.plist"
+          # Its files changed, so it is sealed again (ad hoc): every Mach-O, then the bundle, as the signing step does.
+          find "$app" -type f -print0 | xargs -0 file --no-pad --mime-type -- | grep -v ' (for architecture ' \
+            | grep ': application/x-mach-binary$' | sed 's|: application/x-mach-binary$||' \
+            | while IFS= read -r f; do codesign --force --sign - "$f"; done
+          codesign --force --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ln -sfn /Applications "$dmg_dir/Applications"
+          retry hdiutil create -volname "Infinium 3idea" -srcfolder "$dmg_dir" -ov -format UDZO Infinium_3idea_Mac_universal_${{ env.ver }}.dmg
+
+      - name: Upload Infinium 3idea (macOS)
+        if: runner.os == 'macOS' && inputs.macos-combine-only
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        uses: actions/upload-artifact@v7
+        with:
+          name: Infinium_3idea_Mac_universal_${{ env.ver }}
+          path: ${{ github.workspace }}/Infinium_3idea_Mac_universal_${{ env.ver }}.dmg
+
       # Delete the per-arch bundles only after signing/DMG creation succeeded, so a
       # failed run keeps them available for a re-run instead of forcing a full rebuild.
       - name: Delete intermediate per-arch artifacts
@@ -491,6 +542,53 @@ jobs:
         # Shipped into both the already-installed tree (portable zip, MSIX) and
         # the checkout cpack re-installs from when it builds the NSIS installer.
         run: scripts\build_preset_cache.bat --prune-source "%BUILD_DIR%" "resources\profiles" "%BUILD_DIR%\Infinium\resources\profiles"
+
+      - name: Python for Printer Link (Infinium 3idea)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Printer Link (Infinium 3idea)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        env:
+          PRINTER_LINK_ARCH: ''
+        run: |
+          python -m pip install --quiet pyserial pyinstaller
+          python tools/printer_link/test_printer_link.py
+          # macOS: one program for Apple silicon and Intel when this Python allows it, else this Mac's own.
+          python tools/printer_link/build.py || { [ -n "$PRINTER_LINK_ARCH" ] && PRINTER_LINK_ARCH= python tools/printer_link/build.py; }
+
+      # Infinium 3idea: the same app with only the 3idea printer (scripts/make_edition.py, editions/3idea).
+      - name: Make Infinium 3idea (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        run: |
+          rm -rf "${{ env.BUILD_DIR }}/Infinium_3idea"
+          cp -r "${{ env.BUILD_DIR }}/Infinium" "${{ env.BUILD_DIR }}/Infinium_3idea"
+          python scripts/make_edition.py --edition editions/3idea --resources "${{ env.BUILD_DIR }}/Infinium_3idea/resources" \
+            --bin "${{ env.BUILD_DIR }}/Infinium_3idea" --printer-link tools/printer_link/dist/printer-link.exe
+
+      - name: Pack Infinium 3idea (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        working-directory: ${{ github.workspace }}/${{ env.BUILD_DIR }}
+        shell: cmd
+        run: '"C:/Program Files/7-Zip/7z.exe" a -tzip Infinium_3idea_Windows_${{ env.ver }}${{ env.ARCH_SUFFIX }}_portable.zip ${{ github.workspace }}/${{ env.BUILD_DIR }}/Infinium_3idea'
+
+      - name: Upload Infinium 3idea (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        uses: actions/upload-artifact@v7
+        with:
+          name: Infinium_3idea_Windows_${{ env.ver }}${{ env.ARCH_SUFFIX }}_portable
+          path: ${{ github.workspace }}/${{ env.BUILD_DIR }}/Infinium_3idea_Windows_${{ env.ver }}${{ env.ARCH_SUFFIX }}_portable.zip
 
       - name: Pack unit tests Win
         if: runner.os == 'Windows'
@@ -629,6 +727,26 @@ jobs:
           chmod +x "$appimage"
           tar -cvf build_tests.tar build/tests
 
+      - name: Python for Printer Link (Infinium 3idea)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Printer Link (Infinium 3idea)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        env:
+          PRINTER_LINK_ARCH: ''
+        run: |
+          python -m pip install --quiet pyserial pyinstaller
+          python tools/printer_link/test_printer_link.py
+          # macOS: one program for Apple silicon and Intel when this Python allows it, else this Mac's own.
+          python tools/printer_link/build.py || { [ -n "$PRINTER_LINK_ARCH" ] && PRINTER_LINK_ARCH= python tools/printer_link/build.py; }
+
         # Use tar because upload-artifacts won't always preserve directory structure
         # and doesn't preserve file permissions
       - name: Upload Test Artifact
@@ -657,6 +775,25 @@ jobs:
           appimagetool=$(find build -name "appimagetool.AppImage" | head -1)
           ARCH=$(uname -m) "$appimagetool" --appimage-extract-and-run squashfs-root "$appimage"
           rm -rf squashfs-root
+
+      # Infinium 3idea: the same AppImage with only the 3idea printer (scripts/make_edition.py, editions/3idea).
+      - name: Make Infinium 3idea (Linux)
+        if: runner.os == 'Linux'
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        shell: bash
+        run: |
+          appimage=$(find build -maxdepth 1 -name "Infinium_Linux_AppImage*.AppImage" | head -1)
+          rm -rf squashfs-root squashfs-3idea
+          "$appimage" --appimage-extract >/dev/null
+          mv squashfs-root squashfs-3idea
+          chmod -R go+rX squashfs-3idea
+          python3 scripts/make_edition.py --edition editions/3idea --resources squashfs-3idea/resources             --bin squashfs-3idea/bin --printer-link tools/printer_link/dist/printer-link --appdir squashfs-3idea
+          appimagetool=$(find build -name "appimagetool.AppImage" | head -1)
+          edition=./build/Infinium_3idea_Linux_AppImage${{ env.ubuntu-ver-str }}${{ env.arch_suffix }}_${{ env.ver }}.AppImage
+          ARCH=$(uname -m) "$appimagetool" --appimage-extract-and-run squashfs-3idea "$edition"
+          chmod +x "$edition"
+          rm -rf squashfs-3idea
+
         # Ship the freshly-built validator so slice_check_linux (build_all.yml)
         # can slice-sweep the shipped profiles with this PR's engine. Taken from
         # the aarch64 leg so the sweep also exercises the arm build; x86_64 on
@@ -690,6 +827,14 @@ jobs:
           ./Infinium_profile_validator -p ${{ github.workspace }}/resources/profiles -g 1
           cd ${{ github.workspace }}/resources/profiles
           zip -r infinium_custom_preset_tests.zip user/
+
+      - name: Upload Infinium 3idea (Linux)
+        if: ${{ ! env.ACT && runner.os == 'Linux' }}
+        continue-on-error: true   # the edition never stops the normal Infinium build
+        uses: actions/upload-artifact@v7
+        with:
+          name: Infinium_3idea_Linux_ubuntu_${{ env.ubuntu-ver }}${{ env.arch_suffix }}_${{ env.ver }}
+          path: "./build/Infinium_3idea_Linux_AppImage${{ env.ubuntu-ver-str }}${{ env.arch_suffix }}_${{ env.ver }}.AppImage"
 
       - name: Upload artifacts Ubuntu
         if: ${{ ! env.ACT && runner.os == 'Linux' }}
