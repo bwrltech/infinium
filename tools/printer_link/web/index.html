@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Infinium 3idea</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Infinium <b>3idea</b></div>
+    <nav id="tabs">
+      <button data-tab="printer" class="on">Printer</button>
+      <button data-tab="files">Files</button>
+      <button data-tab="camera">Camera</button>
+      <button data-tab="reports">Reports</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <div id="conn" class="conn off">Connecting…</div>
+    <button id="estop" class="estop" title="Emergency stop">STOP</button>
+  </header>
+  <div id="banner" class="banner hidden"></div>
+
+  <main>
+    <!-- ======================= PRINTER ======================= -->
+    <section id="tab-printer" class="tab on">
+      <div class="grid3">
+        <div class="col">
+          <div class="card">
+            <h2>Status</h2>
+            <div id="state" class="state">—</div>
+            <div id="file" class="muted ellipsis">No print</div>
+            <div class="bar"><i id="progress-bar"></i></div>
+            <div class="row between"><b id="progress">0%</b><span id="times" class="muted"></span></div>
+            <div class="row between muted"><span id="layer"></span><span id="zpos"></span></div>
+            <div class="row gap">
+              <button id="pause" class="btn">Pause</button>
+              <button id="resume" class="btn">Resume</button>
+              <button id="cancel" class="btn danger">Stop print</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>While printing</h2>
+            <div class="row between"><span>Speed</span>
+              <span class="row gap"><button class="btn sm" data-speed="-10">−10%</button><b id="speed">100%</b><button class="btn sm" data-speed="10">+10%</button></span></div>
+            <div class="row between"><span>First layer height (baby-step)</span>
+              <span class="row gap"><button class="btn sm" data-baby="-0.02">−0.02</button><b id="baby">0.00</b><button class="btn sm" data-baby="0.02">+0.02</button></span></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <h2>Nozzle</h2>
+            <div class="temp"><b id="t-nozzle">—</b><span id="t-nozzle-target" class="muted"></span></div>
+            <div class="row wrap gap">
+              <button class="btn sm" data-nozzle="0">Off</button>
+              <button class="btn sm" data-nozzle="220">PLA 220°</button>
+              <button class="btn sm" data-nozzle="245">PETG 245°</button>
+              <button class="btn sm" data-nozzle="-5">−5°</button>
+              <button class="btn sm" data-nozzle="+5">+5°</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Bed</h2>
+            <div class="temp"><b id="t-bed">—</b><span id="t-bed-target" class="muted"></span></div>
+            <div class="row wrap gap">
+              <button class="btn sm" data-bed="0">Off</button>
+              <button class="btn sm" data-bed="55">PLA 55°</button>
+              <button class="btn sm" data-bed="80">PETG 80°</button>
+              <button class="btn sm" data-bed="-5">−5°</button>
+              <button class="btn sm" data-bed="+5">+5°</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Part fan <span id="fan" class="muted"></span></h2>
+            <div class="row wrap gap">
+              <button class="btn sm" data-fan="0">Off</button>
+              <button class="btn sm" data-fan="25">25%</button>
+              <button class="btn sm" data-fan="50">50%</button>
+              <button class="btn sm" data-fan="75">75%</button>
+              <button class="btn sm" data-fan="100">100%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <h2>Move <span id="homed" class="muted"></span></h2>
+            <div class="row wrap gap">
+              <button class="btn move" data-home="">Home all</button>
+              <button class="btn sm move" data-home="X">X</button>
+              <button class="btn sm move" data-home="Y">Y</button>
+              <button class="btn sm move" data-home="Z">Z</button>
+              <button class="btn sm move" id="motors-off">Motors off</button>
+            </div>
+            <div class="row gap chips" id="steps">
+              <button data-step="0.1">0.1</button><button data-step="1">1</button>
+              <button data-step="10" class="on">10</button><button data-step="50">50 mm</button>
+            </div>
+            <div class="jog">
+              <button class="btn move" data-jog="Y+">Y+</button>
+              <button class="btn move" data-jog="Z+">Z+</button>
+              <button class="btn move" data-jog="X-">X−</button>
+              <button class="btn move" data-jog="X+">X+</button>
+              <button class="btn move" data-jog="Y-">Y−</button>
+              <button class="btn move" data-jog="Z-">Z−</button>
+            </div>
+            <div id="pos" class="muted center">X — Y — Z —</div>
+          </div>
+          <div class="card">
+            <h2>Filament</h2>
+            <div class="row gap chips" id="esteps">
+              <button data-e="5">5</button><button data-e="10" class="on">10</button><button data-e="50">50 mm</button>
+            </div>
+            <div class="row gap">
+              <button class="btn move" id="extrude">Extrude</button>
+              <button class="btn move" id="retract">Retract</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card console">
+        <div class="row between"><h2>Console</h2><button class="btn sm" id="clear-log">Clear</button></div>
+        <pre id="log"></pre>
+        <div class="row gap"><input id="cmd" placeholder="G-code, e.g. G28 or M115" autocomplete="off" autocapitalize="characters"><button class="btn" id="send">Send</button></div>
+      </div>
+    </section>
+
+    <!-- ======================= FILES ======================= -->
+    <section id="tab-files" class="tab">
+      <div class="grid2">
+        <div class="card">
+          <h2>Print a G-code from this tablet</h2>
+          <p class="muted">Pick a .gcode file on the tablet (Downloads, a USB stick, Google Drive…). It goes onto the
+            printer's SD card, then prints.</p>
+          <button class="btn big" id="pick">Choose G-code file</button>
+          <div id="picked" class="picked hidden">
+            <div><b id="picked-name"></b> <span id="picked-size" class="muted"></span></div>
+            <div class="row gap">
+              <button class="btn primary" id="upload-print">Send and print</button>
+              <button class="btn" id="upload-only">Send only</button>
+            </div>
+          </div>
+          <div id="upload" class="hidden">
+            <div class="bar"><i id="upload-bar"></i></div>
+            <div id="upload-text" class="muted">Sending…</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row between"><h2>Macros</h2><button class="btn sm" id="macros-refresh">Refresh</button></div>
+          <div id="macros" class="list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between"><h2>On the printer's SD card</h2><button class="btn sm" id="files-refresh">Refresh</button></div>
+        <div id="files" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ======================= CAMERA ======================= -->
+    <section id="tab-camera" class="tab">
+      <div class="card camera-card">
+        <div class="row between"><h2>Camera</h2><span id="cam-src" class="muted ellipsis"></span></div>
+        <div class="camera"><img id="cam" alt=""><div id="cam-msg" class="muted center"></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= REPORTS ======================= -->
+    <section id="tab-reports" class="tab">
+      <div class="card">
+        <div class="row between"><h2>Reports (from the laptop)</h2><span id="rep-status" class="muted"></span></div>
+        <div class="row wrap gap">
+          <button class="btn" id="rep-day">Last 24 hours (Excel)</button>
+          <button class="btn" id="rep-all">All prints (Excel)</button>
+          <button class="btn" id="rep-csv">Printer log (CSV)</button>
+          <button class="btn sm" id="rep-refresh">Refresh</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Daily reports</h2>
+          <div id="rep-files" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Printer log</h2>
+          <div class="table-wrap"><table id="rep-log"><thead><tr><th>Time</th><th>State</th><th>File</th><th>%</th><th>Nozzle</th><th>Bed</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SETTINGS ======================= -->
+    <section id="tab-settings" class="tab">
+      <div class="card settings hidden" id="connection">
+        <h2>How this computer reaches the printer</h2>
+        <div class="row gap chips" id="c-mode">
+          <button data-mode="usb">USB cable</button><button data-mode="network">Ethernet cable / Wi-Fi</button>
+        </div>
+        <div id="c-usb">
+          <label>USB port <span class="row gap"><select id="c-port"></select><button class="btn sm" id="c-ports">Refresh</button></span></label>
+          <p class="muted">Plug the printer's USB cable into this computer and switch the printer on. Its Duet board is shown first.</p>
+        </div>
+        <div id="c-net" class="hidden">
+          <label>Printer address <input id="c-address" placeholder="e.g. 169.254.10.2 or 192.168.0.2"></label>
+          <label>Printer password <span class="muted">(only if one is set with M551)</span>
+            <input id="c-password" type="password" placeholder="Leave empty if there is none"></label>
+        </div>
+        <label>Camera address <span class="muted">(optional)</span><input id="c-camera" placeholder="e.g. http://192.168.0.20:8080/stream"></label>
+        <div class="row gap"><button class="btn primary" id="c-save">Save and connect</button><span id="c-msg" class="muted"></span></div>
+        <hr>
+        <h2>In Infinium 3idea</h2>
+        <p class="muted">Once: next to the printer, open its connection settings and choose <b>Duet</b> with the address
+          <b>127.0.0.1:8195</b>. Then <b>Print</b> sends the G-code straight to the printer, and the <b>Device</b> tab shows this page.</p>
+        <h2>Other devices on the same cable or Wi-Fi</h2>
+        <div id="c-addresses" class="muted"></div>
+        <h2>Ethernet cable straight from this computer to the printer</h2>
+        <p class="muted">Give the printer a fixed address once: in the Printer tab's console send <code>M552 P169.254.10.2 S1</code>
+          and <code>M553 P255.255.0.0</code>, and add the same two lines to the printer's <code>config.g</code> so it keeps them.
+          Windows and macOS then reach it with no setting (on a direct cable they take a 169.254 address by themselves; on Linux
+          set the wired connection to "Link-Local Only"). Choose <b>Ethernet cable</b> above with the address <b>169.254.10.2</b>.
+          Only boards with an Ethernet socket can do this; any Duet works with the USB cable.</p>
+      </div>
+      <div class="card settings" id="tablet-settings">
+        <h2>Settings</h2>
+        <label>Printer address (its Duet board)
+          <span class="row gap"><input id="s-printer" placeholder="192.168.0.2"><button class="btn sm" data-find="printer">Find</button></span></label>
+        <label>Printer password <span class="muted">(only if one is set with M551)</span>
+          <input id="s-password" type="password" placeholder="Leave empty if there is none"></label>
+        <label>Laptop address <span class="muted">(for reports and app updates)</span>
+          <span class="row gap"><input id="s-laptop" placeholder="e.g. 192.168.0.5"><button class="btn sm" data-find="laptop">Find</button></span></label>
+        <label>Camera address <span class="muted">(empty: the webcam set in Duet Web Control, if any)</span>
+          <input id="s-camera" placeholder="e.g. http://192.168.0.20:8080/stream"></label>
+        <div class="row gap"><button class="btn primary" id="s-save">Save</button><span id="s-msg" class="muted"></span></div>
+        <hr>
+        <div class="row between"><span>App version <b id="s-version"></b></span><button class="btn" id="s-update">Check for updates</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast hidden"></div>
+  <input type="file" id="gcode-input" class="hidden" accept=".gcode,.g,.gco,.nc">
+  <script src="app.js"></script>
+</body>
+</html>
